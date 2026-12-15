@@ -9,7 +9,7 @@ import "swiper/css/effect-fade";
 import "./MyProject.css";
 
 // ─── GitHub Settings ───────────────────────────────────────
-// Change this to your GitHub username
+// GitHub username
 const GITHUB_USERNAME = "Umer12534";
 // Any repo with this topic will appear in the carousel automatically
 const TOPIC = "portfolio";
