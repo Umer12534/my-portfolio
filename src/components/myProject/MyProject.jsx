@@ -1,6 +1,6 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Pagination, Autoplay, EffectFade } from "swiper/modules";
+import { Pagination, Autoplay, EffectFade } from "swiper/modules";
 
 import "swiper/css";
 import "swiper/css/pagination";
@@ -8,14 +8,23 @@ import "swiper/css/effect-fade";
 
 import "./MyProject.css";
 
-// ─── GitHub Settings ───────────────────────────────────────
-// GitHub username
-const GITHUB_USERNAME = "Umer12534";
-// Any repo with this topic will appear in the carousel automatically
-const TOPIC = "portfolio";
-
-// ─── Project Data (hand-written projects) ──────────────────
-const projectsData = [
+// ─── Project Data (manually added) ─────────────────────────
+// To add a new project: copy one block below, paste it at the
+// end of the array, and change the values. Make sure each
+// project has a unique "id".
+//
+//   {
+//     id: 5,                              // unique number
+//     title: "Project Name",
+//     description: "Short description of the project.",
+//     image: "/image/your_image.png",     // local image or full URL
+//     tags: ["React.js", "Firebase"],     // technologies used
+//     link: "https://your-live-link.com", // live demo, use null to hide the button
+//     github: "https://github.com/Umer12534/repo-name", // use null to hide the button
+//     year: "2026",
+//     at: "Personal Project",             // where/why it was built
+//   },
+const projects = [
   {
     id: 1,
     title: "Genitic_insight",
@@ -24,9 +33,11 @@ const projectsData = [
     image: "/image/genetic_insight.png",
     tags: ["Django", "Python", "NumPy/Pandas", "scikit-learn", "HTML/CSS/JS"],
     link: null,
+    github: "https://github.com/Umer12534/Genitic_insight",
     year: "2025",
     at: "Bs-IT FYP",
   },
+
   {
     id: 2,
     title: "TheHairLocs",
@@ -42,52 +53,38 @@ const projectsData = [
       "CSS3",
     ],
     link: "https://myhairlocs.netlify.app/",
+    github: "https://github.com/Umer12534/thehairlocs",
     year: "2026",
     at: "Vision Birds Tech",
   },
+
   {
     id: 3,
-    title: "Wather App",
+    title: "Weather App",
     description:
-      "Collaborative task management tool with real-time updates, drag-and-drop reordering, and team analytics.",
-    image:
-      "https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=800&h=600&fit=crop",
-    tags: ["Next.js", "Tailwind", "Socket.io", "Prisma"],
+      "A desktop weather app that fetches current conditions for a city from the OpenWeatherMap API and displays temperature, humidity, wind, visibility, and sunrise/sunset. It includes light and dark themes and remembers the last searched city",
+    image: "/image/Weather-App-img.png",
+    tags: ["HTTP Requests", "Dark Mode", "REST API", "Python"],
     link: null,
+    github: "https://github.com/Umer12534/Weather-App",
     year: "2023",
-    at: "Bs-IT FYP",
+    at: "Bs-IT Mini Project",
   },
+
   {
     id: 4,
     title: "Weather Dashboard",
     description:
-      "Beautiful weather app with interactive maps, 7-day forecast, and location-based smart alerts.",
+      "Beautiful weather app with",
     image:
-      "https://images.unsplash.com/photo-1592210454359-904e5f2b0e2b?w=800&h=600&fit=crop",
+      "/image/Wather-Web-img.png",
     tags: ["Vue.js", "D3.js", "OpenWeather API", "Leaflet"],
     link: null,
+    github: null,
     year: "2023",
     at: "Bs-IT FYP",
   },
 ];
-
-// ─── Convert a GitHub repo into the same shape as projectsData ──
-const repoToProject = (repo) => ({
-  id: `gh-${repo.id}`,
-  title: repo.name.replace(/[-_]/g, " "),
-  description: repo.description || "No description added yet.",
-  image: `https://opengraph.githubassets.com/1/${GITHUB_USERNAME}/${repo.name}`,
-  tags: [
-    ...(repo.language ? [repo.language] : []),
-    ...(repo.topics || []).filter((t) => t !== TOPIC),
-  ],
-  link: repo.homepage || repo.html_url,
-  year: new Date(repo.created_at).getFullYear().toString(),
-  at: "Personal Project",
-});
-
-// Used to detect duplicates between hand-written and GitHub projects
-const normalize = (str) => str.toLowerCase().replace(/[\s_-]/g, "");
 
 // ─── Arrow Icons ───────────────────────────────────────────
 const ArrowLeft = () => (
@@ -137,47 +134,25 @@ const ExternalLink = () => (
   </svg>
 );
 
+const GithubIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+  </svg>
+);
+
 // ─── Component ─────────────────────────────────────────────
 const MyProjects = () => {
   const swiperRef = useRef(null);
   const paginationRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Start with your hand-written projects, GitHub ones get added after load
-  const [projects, setProjects] = useState(projectsData);
   const total = projects.length;
-
-  useEffect(() => {
-    const loadGithubProjects = async () => {
-      try {
-        const res = await fetch(
-          `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`
-        );
-        if (!res.ok) throw new Error("GitHub API error");
-        const repos = await res.json();
-
-        const fromGithub = repos
-          .filter((repo) => repo.topics?.includes(TOPIC))
-          .map(repoToProject)
-          // skip repos you already added by hand
-          .filter(
-            (gh) =>
-              !projectsData.some(
-                (p) =>
-                  normalize(p.title) === normalize(gh.title) ||
-                  (p.link && p.link === gh.link)
-              )
-          );
-
-        setProjects([...projectsData, ...fromGithub]);
-      } catch (err) {
-        console.error("Could not load GitHub projects", err);
-      }
-    };
-
-    loadGithubProjects();
-  }, []);
-
   const progressWidth = `${((activeIndex + 1) / total) * 100}%`;
 
   // Pad counter: 01 / 04
@@ -212,7 +187,6 @@ const MyProjects = () => {
         {/* ── Carousel ── */}
         <div className="projects-carousel">
           <Swiper
-            key={projects.length}
             className="projects-swiper"
             modules={[Pagination, Autoplay, EffectFade]}
             effect="fade"
@@ -243,7 +217,6 @@ const MyProjects = () => {
                       loading="lazy"
                     />
                     <div className="card-visual-overlay" />
-                    {/* <div className="tags-yea"></div> */}
                     <span className="card-year">{project.year}</span>
                     <span className="card-at">{project.at}</span>
                     <span className="card-number" aria-hidden="true">
@@ -275,6 +248,17 @@ const MyProjects = () => {
                         >
                           <span>View Project</span>
                           <ExternalLink />
+                        </a>
+                      )}
+                      {project.github && (
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="card-link card-link--github"
+                        >
+                          <span>GitHub</span>
+                          <GithubIcon />
                         </a>
                       )}
                     </div>
