@@ -2,18 +2,42 @@ import { useState, useRef, useEffect } from "react";
 import "./Chat.css";
 
 const BOT_NAME = "Umer's Assistant";
-const SYSTEM_PROMPT = `You are a helpful AI assistant embedded in Umer's developer portfolio. 
-Umer (Syed Umer Zubair) is a Full Stack Developer from Gujrat, Pakistan, skilled in the MERN stack, 
-computer vision (YOLOv8, OpenCV, MediaPipe), and AI integration. 
-He completed his BS in IT and is preparing for an MS in AI & Robotics.
-Answer questions about Umer's skills, projects, and background in a friendly, concise way. 
-If asked things unrelated to Umer or development, still help but keep it brief.`;
 
 const SUGGESTIONS = [
   "What tech stack does Umer use?",
   "Tell me about his projects",
   "Is he open to work?",
 ];
+
+function BotIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <rect x="3" y="8" width="18" height="13" rx="3" />
+      <path d="M8 8V5a4 4 0 0 1 8 0v3" />
+      <circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none" />
+      <path d="M9 18h6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CloseIcon({ strokeWidth = 2.2 }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+    >
+      <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 function TypingDots() {
   return (
@@ -31,18 +55,7 @@ function Message({ msg }) {
     <div className={`pc-message-row ${isBot ? "pc-bot-row" : "pc-user-row"}`}>
       {isBot && (
         <div className="pc-avatar">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          >
-            <rect x="3" y="8" width="18" height="13" rx="3" />
-            <path d="M8 8V5a4 4 0 0 1 8 0v3" />
-            <circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none" />
-            <circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none" />
-            <path d="M9 18h6" strokeLinecap="round" />
-          </svg>
+          <BotIcon />
         </div>
       )}
       <div
@@ -87,13 +100,12 @@ export default function PortfolioChat() {
     setError(null);
 
     try {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
+      // Calls our own serverless function (api/chat.js), which talks to Groq.
+      // The API key stays on the server and never reaches the browser.
+      const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 1000,
-          system: SYSTEM_PROMPT,
           messages: newMessages.map((m) => ({
             role: m.role,
             content: m.content,
@@ -103,9 +115,7 @@ export default function PortfolioChat() {
 
       if (!response.ok) throw new Error("API error");
       const data = await response.json();
-      const reply =
-        data.content?.find((b) => b.type === "text")?.text ||
-        "Sorry, I couldn't respond.";
+      const reply = data.reply || "Sorry, I couldn't respond.";
 
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
     } catch {
@@ -131,14 +141,7 @@ export default function PortfolioChat() {
         aria-label={open ? "Close chat" : "Open chat"}
       >
         {open ? (
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-          >
-            <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
-          </svg>
+          <CloseIcon />
         ) : (
           <svg
             viewBox="0 0 24 24"
@@ -164,30 +167,7 @@ export default function PortfolioChat() {
         {/* Header */}
         <div className="pc-header">
           <div className="pc-header-avatar">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-            >
-              <rect x="3" y="8" width="18" height="13" rx="3" />
-              <path d="M8 8V5a4 4 0 0 1 8 0v3" />
-              <circle
-                cx="9"
-                cy="14"
-                r="1.2"
-                fill="currentColor"
-                stroke="none"
-              />
-              <circle
-                cx="15"
-                cy="14"
-                r="1.2"
-                fill="currentColor"
-                stroke="none"
-              />
-              <path d="M9 18h6" strokeLinecap="round" />
-            </svg>
+            <BotIcon />
           </div>
           <div>
             <p className="pc-header-name">{BOT_NAME}</p>
@@ -201,14 +181,7 @@ export default function PortfolioChat() {
             onClick={() => setOpen(false)}
             aria-label="Close"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-            >
-              <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
-            </svg>
+            <CloseIcon />
           </button>
         </div>
 
@@ -220,30 +193,7 @@ export default function PortfolioChat() {
           {loading && (
             <div className="pc-message-row pc-bot-row">
               <div className="pc-avatar">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                >
-                  <rect x="3" y="8" width="18" height="13" rx="3" />
-                  <path d="M8 8V5a4 4 0 0 1 8 0v3" />
-                  <circle
-                    cx="9"
-                    cy="14"
-                    r="1.2"
-                    fill="currentColor"
-                    stroke="none"
-                  />
-                  <circle
-                    cx="15"
-                    cy="14"
-                    r="1.2"
-                    fill="currentColor"
-                    stroke="none"
-                  />
-                  <path d="M9 18h6" strokeLinecap="round" />
-                </svg>
+                <BotIcon />
               </div>
               <div className="pc-bubble pc-bubble-bot">
                 <TypingDots />
