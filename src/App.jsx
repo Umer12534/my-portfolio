@@ -4,6 +4,7 @@ import "./App.css";
 import { useEffect } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
+import PortfolioChat from "./components/Chat/Chat";
 
 const App = () => {
   useEffect(() => {
@@ -17,6 +18,7 @@ const App = () => {
   return (
     <div>
       <Home />
+      <PortfolioChat />
     </div>
   );
 };
